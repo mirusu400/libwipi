@@ -14,3 +14,15 @@ interactive emulator claims are true; its real-device claim is false.
 raw-image bootstrap contract for the `ktf-samsung` ABI. The libwipi MClass
 wrapper is explicitly emulator-scoped: the ZIP has the carrier archive shape,
 but no real handset/model/firmware installation claim is made.
+
+`sch-w8300-qpst-probe.json` is a separate, experimental slot-replacement
+contract. The handset backup established that D1, D2, D3, and D5 are hidden
+GEOTEL DRM system applications, invalidating the earlier public-D5 identity
+assumption. The GoodTime Music BUILD 05 target is also unsuitable because it
+uses an OMA DRM DCF and its certificate server is no longer available. BUILD 06
+uses the backed-up raw-ZIP D2 system slot (`010100D2`, `Clet`). It replaces only
+the JAR, patches only Name and Hidden in a backup-derived ADF, and requires
+regenerating `exe_info` after both files are copied. The probe uses the
+self-relocating KTF client shape confirmed from a public KTF package; every
+handset execution milestone remains false until the named phone and firmware
+are tested.

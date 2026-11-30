@@ -14,9 +14,14 @@ import zipfile
 
 
 FIXED_TIME = (1980, 1, 1, 0, 0, 0)
-MANIFEST = b"Manifest-Version: 1.0\r\nCreated-By: libwipi\r\n\r\n"
+MINIMAL_MANIFEST = b"Manifest-Version: 1.0\r\nCreated-By: libwipi\r\n\r\n"
+# Backward-compatible name for callers constructing generic KTF fixtures.
+MANIFEST = MINIMAL_MANIFEST
 MAX_BSS_SIZE = 256 << 20
+MAX_JAR_SIZE = 256 << 20
 NM_SYMBOL = "__wipi_bss_size"
+PADDING_NAME = "META-INF/LIBWIPI.PAD"
+SLOT_AID = re.compile(r"[0-9A-F]{8}")
 
 
 def safe_identifier(value: str, field: str) -> str:
@@ -44,6 +49,31 @@ def safe_archive_name(value: str) -> str:
     return normalized
 
 
+def midlet_manifest(
+    name: str, vendor: str, version: str, main_class: str
+) -> bytes:
+    for field, value in (
+        ("MIDlet-Name", name),
+        ("MIDlet-Vendor", vendor),
+        ("MIDlet-Version", version),
+        ("MIDlet main class", main_class),
+    ):
+        safe_identifier(value, field)
+    return (
+        "Manifest-Version: 1.0\r\n"
+        "Created-By: libwipi\r\n"
+        f"MIDlet-Name: {name}\r\n"
+        f"MIDlet-Vendor: {vendor}\r\n"
+        f"MIDlet-Version: {version}\r\n"
+        f"MIDlet-1: {name}, /icon.png, {main_class}\r\n"
+        "MIDlet-Icon: /icon.png\r\n"
+        f"MIDlet-Description: {name}\r\n"
+        "MicroEdition-Configuration: CLDC-1.0\r\n"
+        "MicroEdition-Profile: MIDP-1.0\r\n"
+        "\r\n"
+    ).encode("ascii")
+
+
 def zip_info(name: str) -> zipfile.ZipInfo:
     info = zipfile.ZipInfo(safe_archive_name(name), FIXED_TIME)
     info.compress_type = zipfile.ZIP_DEFLATED
@@ -66,6 +96,38 @@ def make_zip(entries: list[tuple[str, bytes]]) -> bytes:
     return output.getvalue()
 
 
+def make_sized_zip(entries: list[tuple[str, bytes]], size: int) -> bytes:
+    names = [safe_archive_name(name) for name, _ in entries]
+    folded = [name.casefold() for name in names]
+    if len(folded) != len(set(folded)):
+        raise ValueError("unsafe duplicate archive path")
+    if PADDING_NAME.casefold() in folded:
+        raise ValueError(f"archive entries collide with reserved {PADDING_NAME}")
+
+    def render(padding: bytes) -> bytes:
+        output = io.BytesIO()
+        with zipfile.ZipFile(
+            output, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9
+        ) as archive:
+            for name, data in entries:
+                archive.writestr(zip_info(name), data, compresslevel=9)
+            padding_info = zip_info(PADDING_NAME)
+            padding_info.compress_type = zipfile.ZIP_STORED
+            archive.writestr(padding_info, padding)
+        return output.getvalue()
+
+    empty = render(b"")
+    padding_size = size - len(empty)
+    if padding_size < 0:
+        raise ValueError(
+            f"requested JAR size {size} is smaller than minimum {len(empty)}"
+        )
+    result = render(bytes(padding_size))
+    if len(result) != size:
+        raise AssertionError(f"sized JAR is {len(result)} bytes instead of {size}")
+    return result
+
+
 def parse_resource(value: str) -> tuple[str, bytes]:
     if "=" not in value:
         raise ValueError("resource must use SOURCE=ARCHIVE_PATH")
@@ -85,6 +147,26 @@ def parse_bss_size(value: str) -> int:
     if size < 0 or size > MAX_BSS_SIZE:
         raise ValueError(f"BSS size is outside 0..{MAX_BSS_SIZE}: {size}")
     return size
+
+
+def parse_jar_size(value: str) -> int:
+    try:
+        size = int(value, 0)
+    except ValueError as error:
+        raise ValueError(f"invalid JAR size: {value!r}") from error
+    if size < 0 or size > MAX_JAR_SIZE:
+        raise ValueError(f"JAR size is outside 0..{MAX_JAR_SIZE}: {size}")
+    return size
+
+
+def safe_slot_aid(value: str) -> str:
+    safe_identifier(value, "slot AID")
+    if SLOT_AID.fullmatch(value) is None:
+        raise ValueError(
+            "slot replacement AID must be eight uppercase hex digits: "
+            f"{value!r}"
+        )
+    return value
 
 
 def bss_size_from_elf(elf: Path, nm: str) -> int:
@@ -167,21 +249,42 @@ def descriptor_fields(data: bytes) -> dict[str, str]:
     return fields
 
 
-def inspect_package(path: Path) -> dict[str, object]:
+def inspect_package(
+    path: Path, slot_replacement: bool = False
+) -> dict[str, object]:
     with zipfile.ZipFile(path) as outer_archive:
         outer = checked_entries(outer_archive)
-    if "__adf__" not in outer:
-        raise ValueError("package has no __adf__ descriptor")
-    fields = descriptor_fields(outer["__adf__"])
-    aid = safe_identifier(fields.get("AID", ""), "AID")
-    pid = safe_identifier(fields.get("PID", ""), "PID")
-    main_class = safe_identifier(fields.get("MClass", ""), "MClass")
-    display_size = parse_display_size(fields.get("DisplaySize", ""))
-    jar_name = f"{aid}.jar"
+    if slot_replacement:
+        if len(outer) != 1:
+            raise ValueError("slot replacement archive must contain exactly one JAR")
+        jar_name = next(iter(outer))
+        if not jar_name.endswith(".jar"):
+            raise ValueError("slot replacement payload is not an AID-named JAR")
+        aid = safe_slot_aid(jar_name.removesuffix(".jar"))
+        result: dict[str, object] = {
+            "aid": aid,
+            "metadata_source": "existing-slot",
+        }
+    else:
+        if "__adf__" not in outer:
+            raise ValueError("package has no __adf__ descriptor")
+        fields = descriptor_fields(outer["__adf__"])
+        aid = safe_identifier(fields.get("AID", ""), "AID")
+        pid = safe_identifier(fields.get("PID", ""), "PID")
+        main_class = safe_identifier(fields.get("MClass", ""), "MClass")
+        display_size = parse_display_size(fields.get("DisplaySize", ""))
+        jar_name = f"{aid}.jar"
+        result = {
+            "aid": aid,
+            "pid": pid,
+            "main_class": main_class,
+            "display_size": list(display_size),
+        }
     if jar_name not in outer:
         raise ValueError(f"package has no AID-named JAR: {jar_name}")
     with zipfile.ZipFile(io.BytesIO(outer[jar_name])) as inner_archive:
         inner = checked_entries(inner_archive)
+    manifest_present = "META-INF/MANIFEST.MF" in inner
     clients = sorted(name for name in inner if name.startswith("client.bin"))
     if len(clients) != 1:
         raise ValueError(f"application JAR must have one client.bin image; found {len(clients)}")
@@ -195,20 +298,21 @@ def inspect_package(path: Path) -> dict[str, object]:
     resources = sorted(
         name
         for name in inner
-        if name not in {client_name, "META-INF/MANIFEST.MF"}
+        if name not in {client_name, "META-INF/MANIFEST.MF", PADDING_NAME}
     )
-    return {
-        "aid": aid,
-        "pid": pid,
-        "main_class": main_class,
-        "display_size": list(display_size),
-        "jar": jar_name,
-        "client": client_name,
-        "module": client_name,
-        "bss_size": bss_size,
-        "resources": resources,
-        "client_size": len(inner[client_name]),
-    }
+    result.update(
+        {
+            "jar": jar_name,
+            "jar_size": len(outer[jar_name]),
+            "client": client_name,
+            "module": client_name,
+            "bss_size": bss_size,
+            "resources": resources,
+            "client_size": len(inner[client_name]),
+            "manifest_present": manifest_present,
+        }
+    )
+    return result
 
 
 def build_package(args: argparse.Namespace) -> None:
@@ -230,29 +334,53 @@ def build_package(args: argparse.Namespace) -> None:
     aid = safe_identifier(args.aid, "AID")
     resources = sorted((parse_resource(item) for item in args.resource), key=lambda item: item[0])
     client_name = f"client.bin{bss_size}"
-    reserved = {"META-INF/MANIFEST.MF", client_name}
+    reserved = {"META-INF/MANIFEST.MF", PADDING_NAME, client_name}
     if any(name in reserved or name.startswith("client.bin") for name, _ in resources):
         raise ValueError("unsafe resource path collides with package metadata")
-    jar = make_zip(
-        [("META-INF/MANIFEST.MF", MANIFEST), (client_name, client), *resources]
-    )
-    outer = make_zip(
-        [
-            (
-                "__adf__",
-                descriptor(
-                    aid,
-                    args.pid,
-                    args.name,
-                    args.version,
-                    args.vendor,
-                    args.main_class,
-                    parse_display_size(args.display_size),
-                ),
-            ),
-            (f"{aid}.jar", jar),
+    if args.no_manifest and not args.slot_replacement:
+        raise ValueError("--no-manifest requires --slot-replacement")
+    if args.no_manifest:
+        inner_entries = [(client_name, client), *resources]
+    else:
+        manifest = (
+            midlet_manifest(args.name, args.vendor, args.version, args.main_class)
+            if args.midlet_manifest
+            else MINIMAL_MANIFEST
+        )
+        inner_entries = [
+            ("META-INF/MANIFEST.MF", manifest),
+            (client_name, client),
+            *resources,
         ]
-    )
+    if args.slot_replacement:
+        aid = safe_slot_aid(aid)
+        jar = (
+            make_sized_zip(inner_entries, parse_jar_size(args.jar_size))
+            if args.jar_size is not None
+            else make_zip(inner_entries)
+        )
+        outer = make_zip([(f"{aid}.jar", jar)])
+    else:
+        if args.jar_size is not None:
+            raise ValueError("--jar-size requires --slot-replacement")
+        jar = make_zip(inner_entries)
+        outer = make_zip(
+            [
+                (
+                    "__adf__",
+                    descriptor(
+                        aid,
+                        args.pid,
+                        args.name,
+                        args.version,
+                        args.vendor,
+                        args.main_class,
+                        parse_display_size(args.display_size),
+                    ),
+                ),
+                (f"{aid}.jar", jar),
+            ]
+        )
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_bytes(outer)
@@ -277,10 +405,29 @@ def main() -> int:
     parser.add_argument("--main-class", default="LibwipiClet")
     parser.add_argument("--display-size", default="240x320")
     parser.add_argument("--resource", action="append", default=[])
+    parser.add_argument("--slot-replacement", action="store_true")
+    parser.add_argument("--jar-size")
+    manifest = parser.add_mutually_exclusive_group()
+    manifest.add_argument("--midlet-manifest", action="store_true")
+    manifest.add_argument("--no-manifest", action="store_true")
     args = parser.parse_args()
     try:
         if args.inspect is not None:
-            print(json.dumps(inspect_package(args.inspect), indent=2, sort_keys=True))
+            if args.no_manifest and not args.slot_replacement:
+                raise ValueError("--no-manifest requires --slot-replacement")
+            report = inspect_package(args.inspect, args.slot_replacement)
+            if args.jar_size is not None:
+                if not args.slot_replacement:
+                    raise ValueError("--jar-size requires --slot-replacement")
+                expected_jar_size = parse_jar_size(args.jar_size)
+                if report["jar_size"] != expected_jar_size:
+                    raise ValueError(
+                        f"replacement JAR is {report['jar_size']} bytes; "
+                        f"expected {expected_jar_size}"
+                    )
+            if args.no_manifest and report["manifest_present"]:
+                raise ValueError("replacement JAR unexpectedly contains a manifest")
+            print(json.dumps(report, indent=2, sort_keys=True))
         else:
             build_package(args)
     except (

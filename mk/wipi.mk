@@ -5,6 +5,7 @@ AR := $(CROSS_COMPILE)ar
 OBJDUMP := $(CROSS_COMPILE)objdump
 OBJCOPY := $(CROSS_COMPILE)objcopy
 NM := $(CROSS_COMPILE)nm
+READELF := $(CROSS_COMPILE)readelf
 HOST_CC ?= cc
 
 API_LEVEL ?= 1.2.1

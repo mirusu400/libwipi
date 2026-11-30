@@ -12,7 +12,8 @@ Workflow artifacts are not the public distribution channel.
 Each [Compiled example gallery](examples/index.md) page publishes a
 profile-specific checked-in compiled ZIP together with its build revision and
 SHA-256 hash. Use the API, ABI, and install-profile columns to choose the
-intended emulator contract.
+intended scoped contract. Device slot-replacement artifacts are downloads only
+and are not advertised as emulator packages.
 
 ## Download and verify
 

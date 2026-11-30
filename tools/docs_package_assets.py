@@ -140,12 +140,13 @@ def package_entry(
     data: bytes,
     inspection: dict[str, object],
 ) -> dict[str, object]:
-    return {
+    install_profile = component(record, "install_profile")
+    entry = {
         "key": package_key(record),
         "example_id": component(record, "example_id"),
         "api_level": component(record, "api_level"),
         "abi_profile": component(record, "abi_profile"),
-        "install_profile": component(record, "install_profile"),
+        "install_profile": install_profile,
         "path": site_relative.as_posix(),
         "sha256": hashlib.sha256(data).hexdigest(),
         "size": len(data),
@@ -154,14 +155,19 @@ def package_entry(
         "resources": inspection["resources"],
         "real_device": False,
     }
+    if install_profile == "sch-w8300-qpst-probe":
+        entry["artifact_kind"] = "slot-jar-replacement"
+    return entry
 
 
 def inspect_compiled_package(
     record: dict[str, object], source: Path
 ) -> dict[str, object]:
     install_profile = component(record, "install_profile")
-    if install_profile in {"aram-ktf", "sch-w8300-qpst-probe"}:
+    if install_profile == "aram-ktf":
         return package_ktf.inspect_package(source)
+    if install_profile == "sch-w8300-qpst-probe":
+        return package_ktf.inspect_package(source, slot_replacement=True)
     if install_profile in {"aram-raptor", "aram-wie-raptor"}:
         return package_raptor.inspect_package(source)
     raise ValueError(
@@ -301,6 +307,8 @@ def verify_static_package_set(
             "path": site_relative.as_posix(),
             "real_device": False,
         }
+        if component(record, "install_profile") == "sch-w8300-qpst-probe":
+            expected_fields["artifact_kind"] = "slot-jar-replacement"
         for field, expected in expected_fields.items():
             if entry.get(field) != expected:
                 raise ValueError(
@@ -348,15 +356,26 @@ def aram_permalink(url: str, digest: str) -> str:
     )
 
 
-def package_link(url: str, digest: str, size: int, built_from: str) -> str:
+def package_link(
+    url: str,
+    digest: str,
+    size: int,
+    built_from: str,
+    run_in_aram: bool,
+) -> str:
     build_url = f"https://github.com/mirusu400/libwipi/commit/{built_from}"
     build_label = escape(built_from[:12])
-    run_url = aram_permalink(url, digest)
+    run_link = ""
+    if run_in_aram:
+        run_url = aram_permalink(url, digest)
+        run_link = (
+            f'<a class="reference external libwipi-run-aram" '
+            f'href="{escape(run_url, quote=True)}" target="_blank" rel="noopener">'
+            "Run in ARAM</a> &middot; "
+        )
     return (
-        f'<a class="reference external libwipi-run-aram" '
-        f'href="{escape(run_url, quote=True)}" target="_blank" rel="noopener">'
-        "Run in ARAM</a> &middot; "
-        f'<a class="reference download internal" download href="{escape(url, quote=True)}">'
+        run_link
+        + f'<a class="reference download internal" download href="{escape(url, quote=True)}">'
         "Download compiled ZIP</a><br>"
         f"<small>SHA-256: <code>{digest}</code> · {size} bytes<br>"
         f'Built from: <a href="{escape(build_url, quote=True)}"><code>{build_label}</code></a>'
@@ -445,6 +464,7 @@ def stage_package_assets(
             str(static_entry["sha256"]),
             int(static_entry["size"]),
             built_from,
+            str(static_entry["install_profile"]) != "sch-w8300-qpst-probe",
         )
         entry = dict(static_entry)
         entry["url"] = url

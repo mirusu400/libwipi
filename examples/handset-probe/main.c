@@ -129,7 +129,7 @@ static void draw_probe(void)
     (void)append_uint(cursor, events);
     draw_text(20, 244, line, white);
     draw_text(20, 270, "INPUT BRIDGE PENDING", accent);
-    draw_text(20, 292, "QPST BUILD 01", white);
+    draw_text(20, 292, "QPST BUILD 06", white);
 
     MC_grpFlushLcd(0, screen, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
 }

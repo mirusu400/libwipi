@@ -12,13 +12,7 @@ This is the first physical-device experiment for the owner-reported Samsung SCH-
 
 | API level | ABI profile | Install profile | Package |
 |---|---|---|---|
-| `1.2.1` | `ktf-samsung` | `sch-w8300-qpst-probe` | <span class="libwipi-package-download" data-package-key="1.2.1::ktf-samsung::sch-w8300-qpst-probe::handset-probe">Checked-in ZIP is added by the versioned documentation build.</span> |
-
-> Compiled downloads are checked into the SDK with their exact build
-> revision, inspected against the selected package profile, and published
-> with SHA-256
-> hashes. Compatibility is limited to the milestones recorded for each
-> exact install profile.
+| `1.2.1` | `ktf-samsung` | `sch-w8300-qpst-probe` | build from source |
 
 ## APIs demonstrated
 
