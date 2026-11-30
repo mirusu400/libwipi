@@ -24,7 +24,7 @@ class GenerationTests(unittest.TestCase):
             for line in assembly.splitlines()
             if line.startswith(".global MC_")
         ]
-        self.assertEqual(len(globals_), 205)
+        self.assertEqual(len(globals_), 195)
         self.assertNotIn("MC_knlPrintk", globals_)
         self.assertNotIn("MC_knlSprintk", globals_)
         self.assertNotIn("MC_knlExecute", globals_)

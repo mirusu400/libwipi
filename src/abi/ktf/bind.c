@@ -134,7 +134,7 @@ M_Int32 wipi_ktf_bind_process_imports(M_Addr import_root)
     if (fields[0x00u / 4u] == 0u || fields[0x04u / 4u] == 0u ||
         fields[0x0cu / 4u] == 0u || fields[0x14u / 4u] == 0u ||
         fields[0x18u / 4u] == 0u || fields[0x2cu / 4u] == 0u ||
-        fields[0x44u / 4u] == 0u || fields[0x4cu / 4u] == 0u) {
+        fields[0x44u / 4u] == 0u) {
         return M_E_ERROR;
     }
     wipi_ktf_bind_table(WIPI_KTF_FAMILY_KNL, fields[0x00u / 4u]);
@@ -144,7 +144,11 @@ M_Int32 wipi_ktf_bind_process_imports(M_Addr import_root)
     wipi_ktf_bind_table(WIPI_KTF_FAMILY_UTIL, fields[0x18u / 4u]);
     wipi_ktf_bind_table(WIPI_KTF_FAMILY_HTTP, fields[0x2cu / 4u]);
     wipi_ktf_bind_table(WIPI_KTF_FAMILY_UIC, fields[0x44u / 4u]);
-    wipi_ktf_bind_table(WIPI_KTF_FAMILY_MDA, fields[0x4cu / 4u]);
+    /*
+     * Root field +0x4c is the public _AtMC_mda table. The media veneers use the
+     * runtime media slot order of the master vector (index 9), so MC_MDA is
+     * bound only from there.
+     */
     return M_SUCCESS;
 }
 

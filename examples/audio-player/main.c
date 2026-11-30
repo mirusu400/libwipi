@@ -121,9 +121,13 @@ static void initialize_audio(void)
         return;
     }
     written = MC_mdaClipPutData(clip, test_tone, ARRAY_COUNT(test_tone));
+#if !LIBWIPI_HAS_MDA_CLIP_VOLUME
+    audio_ready = written == ARRAY_COUNT(test_tone);
+#else
     MC_mdaClipSetVolume(clip, volume);
     volume = MC_mdaClipGetVolume(clip);
     audio_ready = written == ARRAY_COUNT(test_tone) && volume == 7;
+#endif
     if (audio_ready != 0) {
         audio_ready = play_tone();
     }
@@ -141,6 +145,9 @@ static void release_audio(void)
 
 static void change_volume(M_Int32 delta)
 {
+#if !LIBWIPI_HAS_MDA_CLIP_VOLUME
+    (void)delta;
+#else
     if (clip == (MC_MdaClip *)0) {
         return;
     }
@@ -152,6 +159,7 @@ static void change_volume(M_Int32 delta)
     }
     MC_mdaClipSetVolume(clip, volume);
     volume = MC_mdaClipGetVolume(clip);
+#endif
 }
 
 void paintClet(M_Int32 x, M_Int32 y, M_Int32 width, M_Int32 height)
@@ -195,15 +203,21 @@ void paintClet(M_Int32 x, M_Int32 y, M_Int32 width, M_Int32 height)
               player_state == PLAYER_PLAYING ? color(89, 230, 166) :
                                                color(255, 181, 91));
     cursor = line;
+#if !LIBWIPI_HAS_MDA_CLIP_VOLUME
+    cursor = append_text(cursor, "VOLUME  DEVICE");
+#else
     cursor = append_text(cursor, "VOLUME  ");
     cursor = append_uint(cursor, (M_Uint32)volume);
+#endif
     cursor = append_text(cursor, "    PLAYS  ");
     (void)append_uint(cursor, play_count);
     draw_text(22, 218, line, color(231, 224, 247));
 
     draw_text(14, 250, "OK PLAY  RIGHT RELOAD", color(194, 180, 226));
     draw_text(14, 270, "LEFT      STOP", color(194, 180, 226));
+#if LIBWIPI_HAS_MDA_CLIP_VOLUME
     draw_text(14, 290, "UP/DOWN   VOLUME", color(194, 180, 226));
+#endif
     MC_grpFlushLcd(0, screen, 0, 0, display.m_width, display.m_height);
 }
 

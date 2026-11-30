@@ -47,14 +47,25 @@ class DocumentationPackageAssetTests(unittest.TestCase):
             "package": "out/libwipi-audio-player.zip",
         }
 
-    def ktf_package(self, path: Path, aid: str = "libwipi-audio-player") -> None:
-        inner = package_ktf.make_zip(
-            [
-                ("META-INF/MANIFEST.MF", package_ktf.MANIFEST),
-                ("client.bin64", b"\x00\xb5\x00\xbd"),
-            ]
+    def ktf_package(
+        self,
+        path: Path,
+        aid: str = "libwipi-audio-player",
+        slot_replacement: bool = False,
+    ) -> None:
+        inner_entries = [
+            ("META-INF/MANIFEST.MF", package_ktf.MANIFEST),
+            ("client.bin64", b"\x00\xb5\x00\xbd"),
+        ]
+        inner = (
+            package_ktf.make_sized_zip(inner_entries, 8192)
+            if slot_replacement
+            else package_ktf.make_zip(inner_entries)
         )
         path.parent.mkdir(parents=True, exist_ok=True)
+        if slot_replacement:
+            path.write_bytes(package_ktf.make_zip([(f"{aid}.jar", inner)]))
+            return
         path.write_bytes(
             package_ktf.make_zip(
                 [
@@ -227,11 +238,48 @@ class DocumentationPackageAssetTests(unittest.TestCase):
 
             record["abi_profile"] = "ktf-samsung"
             record["install_profile"] = "sch-w8300-qpst-probe"
+            self.ktf_package(package, "010100D5", slot_replacement=True)
             inspection = docs_package_assets.inspect_compiled_package(
                 record, package
             )
-            self.assertEqual(inspection["aid"], "libwipi-audio-player")
+            self.assertEqual(inspection["aid"], "010100D5")
             self.assertEqual(inspection["module"], "client.bin64")
+            self.assertEqual(inspection["metadata_source"], "existing-slot")
+
+    def test_slot_replacement_download_is_not_advertised_as_aram_runnable(self):
+        with tempfile.TemporaryDirectory() as raw_directory:
+            root = Path(raw_directory)
+            repository = root / "repository"
+            site = root / "site"
+            package = repository / "out/010100D5.zip"
+            self.ktf_package(package, "010100D5", slot_replacement=True)
+            record = self.record()
+            record.update(
+                {
+                    "abi_profile": "ktf-samsung",
+                    "install_profile": "sch-w8300-qpst-probe",
+                    "package": "out/010100D5.zip",
+                }
+            )
+            docs_package_assets.update_static_package_set(
+                repository_root=repository,
+                built_from="build123",
+                records=[record],
+            )
+            self.rendered_site(site, record)
+            docs_package_assets.stage_package_assets(
+                repository_root=repository,
+                site_root=site,
+                version="latest",
+                base_url="https://example.invalid/libwipi",
+                documentation_revision="docs456",
+                records=[record],
+            )
+            rendered = (
+                site / "latest/generated/examples/audio-player/index.html"
+            ).read_text(encoding="utf-8")
+            self.assertIn("Download compiled ZIP", rendered)
+            self.assertNotIn("Run in ARAM", rendered)
 
     def test_audio_page_declares_all_profile_package_markers(self):
         page = (ROOT / "docs/generated/examples/audio-player.md").read_text(
@@ -249,7 +297,7 @@ class DocumentationPackageAssetTests(unittest.TestCase):
 
     def test_every_compiled_example_variant_has_a_unique_marker(self):
         records = docs_package_assets.repository_package_records()
-        self.assertEqual(len(records), 37)
+        self.assertEqual(len(records), 34)
         keys = {docs_package_assets.package_key(record) for record in records}
         self.assertEqual(len(keys), len(records))
         generated = "\n".join(
@@ -262,7 +310,7 @@ class DocumentationPackageAssetTests(unittest.TestCase):
     def test_checked_in_package_set_covers_every_compiled_variant(self):
         records = docs_package_assets.repository_package_records()
         manifest, entries = docs_package_assets.verify_static_package_set(ROOT, records)
-        self.assertEqual(len(entries), 37)
+        self.assertEqual(len(entries), 34)
         self.assertRegex(manifest["built_from"], r"\A[0-9a-f]{40}\Z")
 
     def test_download_page_points_to_profile_specific_example_packages(self):

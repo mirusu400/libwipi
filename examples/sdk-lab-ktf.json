@@ -33,12 +33,6 @@
       "expect": {"status": "ok_frame", "min_present_count": 1}
     },
     {
-      "id": "vibrate",
-      "package": "examples/vibrate/build/wipi-1.2.1/ktf-samsung/aram-ktf/libwipi-vibrate.zip",
-      "probe": {"slices": 1024},
-      "expect": {"status": "ok_frame", "min_present_count": 1}
-    },
-    {
       "id": "system-services",
       "package": "examples/system-services/build/wipi-1.2.1/ktf-samsung/aram-ktf/libwipi-system-services.zip",
       "probe": {"slices": 1024},
@@ -65,12 +59,6 @@
     {
       "id": "filesystem",
       "package": "examples/filesystem/build/wipi-1.2.1/ktf-samsung/aram-ktf/libwipi-filesystem.zip",
-      "probe": {"slices": 1024},
-      "expect": {"status": "ok_frame", "min_present_count": 1}
-    },
-    {
-      "id": "media-suite",
-      "package": "examples/media-suite/build/wipi-1.2.1/ktf-samsung/aram-ktf/libwipi-media-suite.zip",
       "probe": {"slices": 1024},
       "expect": {"status": "ok_frame", "min_present_count": 1}
     }

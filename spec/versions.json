@@ -15,7 +15,9 @@
         "ordinal_first": 1,
         "ordinal_last": 239,
         "family_count": 13,
-        "ktf_samsung_confirmed": 229,
+        "ktf_samsung_confirmed": 208,
+        "ktf_samsung_observed": 11,
+        "ktf_samsung_unmapped": 10,
         "ktf_samsung_candidate": 10,
         "candidate_family": "CSTDLIB"
       },

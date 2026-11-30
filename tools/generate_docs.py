@@ -223,11 +223,9 @@ def read_example_records(
                 "abi_profile": "ktf-samsung",
                 "install_profile": "sch-w8300-qpst-probe",
                 "expected": {"required_apis": handset_probe["apis"]},
-                "package": (
-                    f"examples/handset-probe/build/wipi-{bootstrap_api_level}/"
-                    "ktf-samsung/sch-w8300-qpst-probe/"
-                    "010100D5.zip"
-                ),
+                # Publish only after the source changes have an exact commit to
+                # record in the checked-in package manifest.
+                "package": None,
             }
         ]
     return records
@@ -274,7 +272,7 @@ def availability_rows(
                     status = "linkable local implementation"
                 elif (
                     row["implementation"] == "table"
-                    and row["ktf_samsung_confidence"] == "confirmed"
+                    and row["ktf_samsung_confidence"] in ("confirmed", "observed")
                     and row["abi_class"] != "variadic-unverified"
                 ):
                     status = "linkable generated veneer"
@@ -527,7 +525,7 @@ def render_support_matrix(
         (row["implementation"] == "local")
         or (
             row["implementation"] == "table"
-            and row["ktf_samsung_confidence"] == "confirmed"
+            and row["ktf_samsung_confidence"] in ("confirmed", "observed")
             and row["abi_class"] != "variadic-unverified"
         )
         for row in rows
@@ -631,7 +629,7 @@ def render_example_index(records: dict[str, dict[str, object]]) -> str:
         "Every page below is backed by an ordinary application source that is compiled by",
         "the repository gates. API lists are derived from source and suite manifests.",
         "",
-        "Use **Run in ARAM** beside a compiled package to open it in the nightly web",
+        "Use **Run in ARAM** where offered beside a compiled package to open it in the nightly web",
         "emulator. The player downloads the published HTTPS package directly, verifies",
         "the documented SHA-256 digest, and passes the bytes to ARAM locally; the package is",
         "not uploaded to an application server.",
@@ -754,7 +752,8 @@ def render_downloads(bundle_manifest: dict[str, object]) -> str:
         "Each [Compiled example gallery](examples/index.md) page publishes a",
         "profile-specific checked-in compiled ZIP together with its build revision and",
         "SHA-256 hash. Use the API, ABI, and install-profile columns to choose the",
-        "intended emulator contract.",
+        "intended scoped contract. Device slot-replacement artifacts are downloads only",
+        "and are not advertised as emulator packages.",
         "",
         "## Download and verify",
         "",

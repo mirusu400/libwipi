@@ -55,7 +55,7 @@ the WIPI version printed by a handset.
 
 The `ktf-samsung/aram-ktf` profile adds a checked-in executable/install
 contract for ARAM. Its deterministic ZIP follows the observed KTF archive
-shape, and 14 examples are recorded through the `first frame` milestone. This
+shape, and 12 examples are recorded through the `first frame` milestone. This
 does not establish input-driven interaction or installation on any named KTF
 handset. A release bundle therefore labels these artifacts as emulator
 fixtures and keeps `real_device` false.

@@ -102,22 +102,6 @@
       "real_device": false
     },
     {
-      "key": "1.2.1::ktf-samsung::aram-ktf::media-suite",
-      "example_id": "media-suite",
-      "api_level": "1.2.1",
-      "abi_profile": "ktf-samsung",
-      "install_profile": "aram-ktf",
-      "path": "packages/1.2.1/ktf-samsung/aram-ktf/media-suite/libwipi-media-suite.zip",
-      "sha256": "7bd401a9cc2f63e592c15b7243ebaeee7fc00a763198deb399cbd2316ccf8494",
-      "size": 2385,
-      "aid": "libwipi-media-suite",
-      "module": "client.bin176",
-      "resources": [
-        "res/clip-data.bin"
-      ],
-      "real_device": false
-    },
-    {
       "key": "1.2.1::ktf-samsung::aram-ktf::memory-resource",
       "example_id": "memory-resource",
       "api_level": "1.2.1",
@@ -186,34 +170,6 @@
       "size": 1318,
       "aid": "libwipi-starter",
       "module": "client.bin160",
-      "resources": [],
-      "real_device": false
-    },
-    {
-      "key": "1.2.1::ktf-samsung::aram-ktf::vibrate",
-      "example_id": "vibrate",
-      "api_level": "1.2.1",
-      "abi_profile": "ktf-samsung",
-      "install_profile": "aram-ktf",
-      "path": "packages/1.2.1/ktf-samsung/aram-ktf/vibrate/libwipi-vibrate.zip",
-      "sha256": "e6ea2c370d2c9b6ce1bdae8c28b749797d0f5f1d4040e4ec9d8bae812502b91c",
-      "size": 2009,
-      "aid": "libwipi-vibrate",
-      "module": "client.bin168",
-      "resources": [],
-      "real_device": false
-    },
-    {
-      "key": "1.2.1::ktf-samsung::sch-w8300-qpst-probe::handset-probe",
-      "example_id": "handset-probe",
-      "api_level": "1.2.1",
-      "abi_profile": "ktf-samsung",
-      "install_profile": "sch-w8300-qpst-probe",
-      "path": "packages/1.2.1/ktf-samsung/sch-w8300-qpst-probe/handset-probe/010100D5.zip",
-      "sha256": "aac340be29048c1e78e1ba618fe769a4166e0862fa50feee2522c7b390e436b8",
-      "size": 2203,
-      "aid": "010100D5",
-      "module": "client.bin184",
       "resources": [],
       "real_device": false
     },

@@ -27,8 +27,7 @@
     "MC_UTIL": "0x18",
     "MC_HTTP": "0x2c",
     "CSTDLIB": "0x38",
-    "MC_UIC": "0x44",
-    "MC_MDA": "0x4c"
+    "MC_UIC": "0x44"
   },
   "master_vector": {
     "MC_UTIL": 0,

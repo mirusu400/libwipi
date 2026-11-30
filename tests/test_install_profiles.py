@@ -296,8 +296,8 @@ class ARAMKTFInstallProfileTests(unittest.TestCase):
             )
         )
         self.assertEqual(evidence["install_profile"], "aram-ktf")
-        self.assertEqual(evidence["coverage"]["packages"], 14)
-        self.assertEqual(evidence["coverage"]["ok_frame"], 14)
+        self.assertEqual(evidence["coverage"]["packages"], 12)
+        self.assertEqual(evidence["coverage"]["ok_frame"], 12)
         self.assertEqual(evidence["coverage"]["unimplemented_calls"], 0)
         self.assertFalse(evidence["claims"]["interactive_verified"])
         self.assertFalse(evidence["claims"]["real_device_verified"])
@@ -320,7 +320,10 @@ class SCHW8300QPSTProbeInstallProfileTests(unittest.TestCase):
         self.assertEqual(profile["target_device"]["carrier"], "KTF")
         self.assertEqual(profile["target_device"]["model"], "SCH-W8300")
         self.assertEqual(profile["target_device"]["firmware"], "unknown")
-        self.assertEqual(profile["container"]["shape_confidence"], "candidate")
+        self.assertEqual(
+            profile["container"]["shape_confidence"],
+            "self-relocating client confirmed from public D5 package; raw ZIP replacement of the handset's backed-up raw ZIP D2 client pending",
+        )
         self.assertEqual(
             profile["imports"]["target_device_confidence"],
             "candidate-live-sibling-dump",
@@ -339,27 +342,70 @@ class SCHW8300QPSTProbeInstallProfileTests(unittest.TestCase):
         self.assertEqual(imports["provider_abi"], "samsung-packed-words")
         self.assertFalse(self.profile["lifecycle"]["fixed_import_root"])
 
-    def test_qpst_payload_is_prebound_to_the_reported_d5_slot(self):
+    def test_qpst_payload_is_prebound_to_the_backed_up_d2_system_slot(self):
         slot = self.profile["qpst_slot"]
-        self.assertEqual(slot["aid"], "010100D5")
+        self.assertEqual(slot["aid"], "010100D2")
         self.assertEqual(
             slot["directory"],
-            "/brew/mod/wipiplayer/W/apps/010100D5",
+            "/brew/mod/wipiplayer/W/apps/010100D2",
         )
-        self.assertEqual(slot["payload_archive"], "010100D5.zip")
-        self.assertEqual(slot["payload_files"], ["__adf__", "010100D5.jar"])
-        self.assertIn("__env__", slot["preserve_existing"])
+        self.assertEqual(slot["probe_build"], "06")
+        self.assertEqual(slot["payload_archive"], "010100D2-BUILD06.zip")
+        self.assertEqual(slot["payload_files"], ["010100D2.jar"])
         self.assertEqual(
-            slot["cache_file_after_copy"],
+            slot["replace_from_payload_archive"], ["010100D2.jar"]
+        )
+        for metadata in (
+            "__class__",
+            "__env__",
+            "big.icon",
+            "middle.icon",
+            "small.icon",
+        ):
+            self.assertIn(metadata, slot["preserve_existing"])
+        self.assertEqual(slot["adf_patch"]["expected_pid"], "010100D2")
+        self.assertEqual(slot["adf_patch"]["expected_aid"], "010100D2")
+        self.assertEqual(slot["adf_patch"]["expected_main_class"], "Clet")
+        self.assertEqual(
+            slot["adf_patch"]["name"],
+            "libwipi SCH-W8300 probe BUILD 06",
+        )
+        self.assertEqual(slot["adf_patch"]["hidden"], 0)
+        self.assertEqual(
+            slot["registry_cache_file"],
             "/brew/mod/wipiplayer/W/exe_info",
         )
+        self.assertIn("delete", slot["registry_cache_action"])
+        self.assertTrue(slot["regenerate_registration_metadata"])
+
+        identity = slot["original_identity"]
+        self.assertEqual(identity["pid"], "010100D2")
+        self.assertEqual(identity["main_class"], "Clet")
+        self.assertEqual(identity["title"], "DRM UI App")
+        self.assertEqual(identity["class_record_size"], 63)
+        self.assertEqual(identity["class_recorded_fsize"], 188153)
+        self.assertEqual(identity["installed_jar_size"], 35809)
+        self.assertEqual(identity["installed_jar_format"], "ZIP")
+        self.assertEqual(identity["installed_jar_entries"], ["client.bin2652"])
+        self.assertEqual(identity["exe_info_launch"], "205Clet:/W/apps/010100D2/010100D2.jar")
+        self.assertEqual(slot["jar_manifest"]["mode"], "absent")
+        self.assertEqual(slot["jar_manifest"]["main_class"], "Clet")
+
+    def test_native_bridge_matches_the_preserved_main_class(self):
+        self.assertEqual(self.profile["lifecycle"]["main_class"], "Clet")
 
     def test_package_shape_and_minimal_probe_surface_are_pinned(self):
         container = self.profile["container"]
         self.assertEqual(container["metadata"], "__adf__")
         self.assertEqual(container["inner_archive"], "{aid}.jar")
         self.assertEqual(container["executable"], "client.bin{decimal_bss_size}")
-        self.assertEqual(container["executable_format"], "raw-ARM-image")
+        self.assertEqual(
+            container["executable_format"], "KTF self-relocating ARM image"
+        )
+        self.assertEqual(container["file_entry_offset"], "0x00000000")
+        self.assertEqual(container["header_magic"], "0x20040224")
+        self.assertEqual(container["header_version"], "0x00020001")
+        self.assertEqual(container["body_link_base"], "0x00000000")
         self.assertEqual(container["wipi_exe_words"], 10)
         self.assertEqual(container["exe_interface_words"], 8)
         self.assertEqual(container["exe_interface_function_words"], 7)

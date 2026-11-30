@@ -15,7 +15,7 @@ testing. Neither is a generic LGT handset package or a real-device compatibility
 claim.
 
 The independent `1.2.1/ktf-samsung/aram-ktf` contract emits an observed
-KTF-style ZIP containing a raw ARM image. Its 14 checked examples load, enter,
+KTF-style ZIP containing a raw ARM image. Its 12 checked examples load, enter,
 and reach first frame in pinned ARAM. The current MClass wrapper does not yet
 establish interactive input handling, and no named handset is claimed.
 

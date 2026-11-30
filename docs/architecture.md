@@ -29,8 +29,21 @@ target-build pairs into the checked-in Make include and API-level header.
 This profile is based on direct Samsung firmware and application evidence. It
 uses interface tables, with kernel/graphics/filesystem/network/utility and
 several provider tables recovered independently. The public table surface has
-229 confirmed selectors. Ten CSTDLIB slots remain order-only candidates and
-are not called by this SDK.
+208 firmware-confirmed selectors. Ten CSTDLIB slots remain order-only candidates
+and are not called by this SDK.
+
+`MC_MDA` is a separate case. The process-import root exposes the public
+`_AtMC_mda` table, but the master vector entry that libwipi binds (index 9) is
+`WIPIC_MediaInterface`, a runtime table with a different slot order and two
+reserved-zero slots. Eleven media APIs are therefore catalogued as `observed`
+at their runtime slots (create, free, put/get data, available size, clear,
+play, pause, resume, stop, set position), taken from the table that ARAM's KTF
+runtime builds from real titles and consistent with the firmware table shape.
+The other ten (`GetType`, `PutDataByFile`, per-clip volume, `Record`, global
+volume, `Vibrator`, and the mute-state pair) have no known slot in that table
+and are `unmapped`: they get no veneer, so a call fails at link time instead of
+reaching a neighbouring slot. `LIBWIPI_HAS_MDA_CLIP_VOLUME` lets portable code
+guard the per-clip volume calls.
 
 The profile's shared-buffer kernel order is:
 
@@ -60,6 +73,15 @@ the interface lookup to that bridge; the runtime requests
 JAR whose executable is `client.bin<decimal-bss-size>`. This path is verified
 through first frame only and is not evidence for interactive lifecycle or a
 physical KTF handset.
+
+The experimental `sch-w8300-qpst-probe` install profile deliberately uses a
+different executable container. A public copy of the same D5 application pins
+a Thumb entry at file offset zero, magic `0x20040224`, version `0x00020001`, an
+explicit body-relative relocation table, a five-word body header, and BSS-size
+validation against the decimal `client.bin` suffix. The body is linked at zero
+and self-relocates before returning `WipiExe`. This handset candidate also
+preserves the D5 MIDlet manifest identity. None of these loader details are
+promoted to the `aram-ktf` profile or to KTF/WIPI generally.
 
 ### `skt-samsung-sch-w830-dl21`
 

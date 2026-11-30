@@ -163,7 +163,9 @@ static void initialize_audio(void)
     }
     written = MC_mdaClipPutData(audio_clip, test_tone,
                                 ARRAY_COUNT(test_tone));
+#if LIBWIPI_HAS_MDA_CLIP_VOLUME
     MC_mdaClipSetVolume(audio_clip, 7);
+#endif
     played = MC_mdaPlay(audio_clip, M_FALSE);
     audio_ready = written == ARRAY_COUNT(test_tone) && played == M_SUCCESS;
 }

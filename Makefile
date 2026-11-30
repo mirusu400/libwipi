@@ -305,15 +305,18 @@ test-sch-w8300-qpst-probe:
 	$(MAKE) --no-print-directory API_LEVEL=1.2.1 PROFILE=ktf-samsung \
 		INSTALL_PROFILE=sch-w8300-qpst-probe test-target-profile
 	$(MAKE) --no-print-directory -C examples/handset-probe package inspect
-	python3 tests/check_ktf_image.py \
+	python3 tests/check_ktf_reloc_image.py \
 		examples/handset-probe/build/wipi-1.2.1/ktf-samsung/sch-w8300-qpst-probe/client.elf \
+		examples/handset-probe/build/wipi-1.2.1/ktf-samsung/sch-w8300-qpst-probe/client.body.bin \
+		examples/handset-probe/build/wipi-1.2.1/ktf-samsung/sch-w8300-qpst-probe/ktf_reloc_stub.bin \
 		examples/handset-probe/build/wipi-1.2.1/ktf-samsung/sch-w8300-qpst-probe/client.bin \
-		$(OBJDUMP) $(NM)
+		$(OBJDUMP) $(NM) $(READELF)
 	python3 tests/check_handset_probe.py \
 		examples/handset-probe/build/wipi-1.2.1/ktf-samsung/sch-w8300-qpst-probe/main.o \
+		build/wipi-1.2.1/ktf-samsung/sch-w8300-qpst-probe/src/abi/ktf/runtime.o \
 		examples/handset-probe/build/wipi-1.2.1/ktf-samsung/sch-w8300-qpst-probe/client.elf \
-		examples/handset-probe/build/wipi-1.2.1/ktf-samsung/sch-w8300-qpst-probe/010100D5.zip \
-		$(NM)
+		examples/handset-probe/build/wipi-1.2.1/ktf-samsung/sch-w8300-qpst-probe/010100D2-BUILD06.zip \
+		$(OBJDUMP) $(NM)
 
 test-target-lgt:
 	$(MAKE) --no-print-directory API_LEVEL=1.2.1 PROFILE=lgt-raptor \
@@ -405,8 +408,6 @@ ktf-examples:
 		INSTALL_PROFILE=aram-ktf package inspect
 	$(MAKE) --no-print-directory -C examples/audio-player PROFILE=ktf-samsung \
 		INSTALL_PROFILE=aram-ktf package inspect
-	$(MAKE) --no-print-directory -C examples/vibrate PROFILE=ktf-samsung \
-		INSTALL_PROFILE=aram-ktf package inspect
 	$(MAKE) --no-print-directory -C examples/system-services PROFILE=ktf-samsung \
 		INSTALL_PROFILE=aram-ktf package inspect
 	$(MAKE) --no-print-directory -C examples/image-pipeline PROFILE=ktf-samsung \
@@ -416,8 +417,6 @@ ktf-examples:
 	$(MAKE) --no-print-directory -C examples/database-crud PROFILE=ktf-samsung \
 		INSTALL_PROFILE=aram-ktf package inspect
 	$(MAKE) --no-print-directory -C examples/filesystem PROFILE=ktf-samsung \
-		INSTALL_PROFILE=aram-ktf package inspect
-	$(MAKE) --no-print-directory -C examples/media-suite PROFILE=ktf-samsung \
 		INSTALL_PROFILE=aram-ktf package inspect
 
 test-ktf-examples: ktf-examples

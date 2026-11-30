@@ -21,7 +21,10 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual([int(row["ordinal"]) for row in self.rows], list(range(1, 240)))
         self.assertEqual(len({row["name"] for row in self.rows}), 239)
         confidence = Counter(row["ktf_samsung_confidence"] for row in self.rows)
-        self.assertEqual(confidence, {"confirmed": 229, "candidate": 10})
+        self.assertEqual(
+            confidence,
+            {"confirmed": 208, "observed": 11, "unmapped": 10, "candidate": 10},
+        )
 
     def test_candidates_are_local_cstdlib(self):
         candidates = [

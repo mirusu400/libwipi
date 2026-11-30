@@ -127,7 +127,9 @@ Current 1.2.1 catalog invariants:
 
 - exactly 239 public rows and unique ordinals 1 through 239;
 - exactly 13 families;
-- 229 currently confirmed Samsung/KTF selectors;
+- 208 firmware-confirmed Samsung/KTF selectors, 11 `observed` media selectors
+  (runtime table slots seen through ARAM), and 10 `unmapped` media selectors
+  that get no KTF veneer;
 - 10 candidates, all CSTDLIB order-only rows;
 - CSTDLIB is implemented locally unless a profile explicitly proves a reason
   to use its provider table.

@@ -4,7 +4,7 @@
 Every page below is backed by an ordinary application source that is compiled by
 the repository gates. API lists are derived from source and suite manifests.
 
-Use **Run in ARAM** beside a compiled package to open it in the nightly web
+Use **Run in ARAM** where offered beside a compiled package to open it in the nightly web
 emulator. The player downloads the published HTTPS package directly, verifies
 the documented SHA-256 digest, and passes the bytes to ARAM locally; the package is
 not uploaded to an application server.
@@ -19,13 +19,13 @@ not uploaded to an application server.
 | [SCH-W8300 QPST handset probe](handset-probe.md) | 11 | `sch-w8300-qpst-probe` |
 | [Hello](hello.md) | 6 | `aram-ktf`, `aram-raptor`, `aram-wie-raptor` |
 | [Image Pipeline](image-pipeline.md) | 20 | `aram-ktf`, `aram-raptor`, `aram-wie-raptor` |
-| [Media suite](media-suite.md) | 31 | `aram-ktf`, `aram-raptor` |
+| [Media suite](media-suite.md) | 31 | `aram-raptor` |
 | [Memory and Resource](memory-resource.md) | 17 | `aram-ktf`, `aram-raptor`, `aram-wie-raptor` |
 | [Network Lifecycle](network-lifecycle.md) | 11 | `aram-ktf`, `aram-raptor`, `aram-wie-raptor` |
 | [Sky Hopper](platformer.md) | 15 | `aram-ktf`, `aram-wie-raptor` |
 | [System Services](system-services.md) | 17 | `aram-ktf`, `aram-raptor`, `aram-wie-raptor` |
 | [Template](template.md) | 8 | `aram-ktf`, `aram-wie-raptor` |
-| [Vibration test](vibrate.md) | 12 | `aram-ktf`, `aram-raptor`, `aram-wie-raptor` |
+| [Vibration test](vibrate.md) | 12 | `aram-raptor`, `aram-wie-raptor` |
 
 ```{toctree}
 :hidden:

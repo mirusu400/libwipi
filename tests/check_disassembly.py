@@ -20,8 +20,8 @@ def require_immediate(block: str, value: int, name: str) -> None:
 path = Path(sys.argv[1])
 text = path.read_text()
 symbols = re.findall(r"^[0-9a-f]+ <(MC_[A-Za-z0-9_]+)>:\s*$", text, re.M)
-if len(symbols) != 205 or len(set(symbols)) != 205:
-    raise AssertionError(f"expected 205 unique veneers, found {len(set(symbols))}")
+if len(symbols) != 195 or len(set(symbols)) != 195:
+    raise AssertionError(f"expected 195 unique veneers, found {len(set(symbols))}")
 
 timer = function_block(text, "MC_knlSetTimer")
 for pattern, description in (

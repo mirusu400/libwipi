@@ -2493,31 +2493,6 @@ MC_mdaClipPutData:
     ldr r0, [r0]
     cmp r0, #0
     beq 1f
-    adds r0, #12
-    ldr r0, [r0]
-    cmp r0, #0
-    beq 1f
-    mov ip, r0
-    pop {r0}
-    bx ip
-1:
-    pop {r0}
-    ldr r0, =__wipi_missing_import
-    bx r0
-.size MC_mdaClipPutData, .-MC_mdaClipPutData
-.pool
-
-.section .text.MC_mdaClipPutDataByFile, "ax", %progbits
-.align 1
-.global MC_mdaClipPutDataByFile
-.type MC_mdaClipPutDataByFile, %function
-.thumb_func
-MC_mdaClipPutDataByFile:
-    push {r0}
-    ldr r0, =__wipi_ktf_table_mc_mda
-    ldr r0, [r0]
-    cmp r0, #0
-    beq 1f
     adds r0, #16
     ldr r0, [r0]
     cmp r0, #0
@@ -2529,7 +2504,7 @@ MC_mdaClipPutDataByFile:
     pop {r0}
     ldr r0, =__wipi_missing_import
     bx r0
-.size MC_mdaClipPutDataByFile, .-MC_mdaClipPutDataByFile
+.size MC_mdaClipPutData, .-MC_mdaClipPutData
 .pool
 
 .section .text.MC_mdaClipCreate, "ax", %progbits
@@ -2567,7 +2542,7 @@ MC_mdaClipFree:
     ldr r0, [r0]
     cmp r0, #0
     beq 1f
-    adds r0, #4
+    adds r0, #12
     ldr r0, [r0]
     cmp r0, #0
     beq 1f
@@ -2579,31 +2554,6 @@ MC_mdaClipFree:
     ldr r0, =__wipi_missing_import
     bx r0
 .size MC_mdaClipFree, .-MC_mdaClipFree
-.pool
-
-.section .text.MC_mdaClipGetType, "ax", %progbits
-.align 1
-.global MC_mdaClipGetType
-.type MC_mdaClipGetType, %function
-.thumb_func
-MC_mdaClipGetType:
-    push {r0}
-    ldr r0, =__wipi_ktf_table_mc_mda
-    ldr r0, [r0]
-    cmp r0, #0
-    beq 1f
-    adds r0, #8
-    ldr r0, [r0]
-    cmp r0, #0
-    beq 1f
-    mov ip, r0
-    pop {r0}
-    bx ip
-1:
-    pop {r0}
-    ldr r0, =__wipi_missing_import
-    bx r0
-.size MC_mdaClipGetType, .-MC_mdaClipGetType
 .pool
 
 .section .text.MC_mdaClipGetData, "ax", %progbits
@@ -2692,7 +2642,7 @@ MC_mdaClipSetPosition:
     ldr r0, [r0]
     cmp r0, #0
     beq 1f
-    adds r0, #32
+    adds r0, #52
     ldr r0, [r0]
     cmp r0, #0
     beq 1f
@@ -2706,56 +2656,6 @@ MC_mdaClipSetPosition:
 .size MC_mdaClipSetPosition, .-MC_mdaClipSetPosition
 .pool
 
-.section .text.MC_mdaClipGetVolume, "ax", %progbits
-.align 1
-.global MC_mdaClipGetVolume
-.type MC_mdaClipGetVolume, %function
-.thumb_func
-MC_mdaClipGetVolume:
-    push {r0}
-    ldr r0, =__wipi_ktf_table_mc_mda
-    ldr r0, [r0]
-    cmp r0, #0
-    beq 1f
-    adds r0, #36
-    ldr r0, [r0]
-    cmp r0, #0
-    beq 1f
-    mov ip, r0
-    pop {r0}
-    bx ip
-1:
-    pop {r0}
-    ldr r0, =__wipi_missing_import
-    bx r0
-.size MC_mdaClipGetVolume, .-MC_mdaClipGetVolume
-.pool
-
-.section .text.MC_mdaClipSetVolume, "ax", %progbits
-.align 1
-.global MC_mdaClipSetVolume
-.type MC_mdaClipSetVolume, %function
-.thumb_func
-MC_mdaClipSetVolume:
-    push {r0}
-    ldr r0, =__wipi_ktf_table_mc_mda
-    ldr r0, [r0]
-    cmp r0, #0
-    beq 1f
-    adds r0, #40
-    ldr r0, [r0]
-    cmp r0, #0
-    beq 1f
-    mov ip, r0
-    pop {r0}
-    bx ip
-1:
-    pop {r0}
-    ldr r0, =__wipi_missing_import
-    bx r0
-.size MC_mdaClipSetVolume, .-MC_mdaClipSetVolume
-.pool
-
 .section .text.MC_mdaPlay, "ax", %progbits
 .align 1
 .global MC_mdaPlay
@@ -2767,7 +2667,7 @@ MC_mdaPlay:
     ldr r0, [r0]
     cmp r0, #0
     beq 1f
-    adds r0, #44
+    adds r0, #32
     ldr r0, [r0]
     cmp r0, #0
     beq 1f
@@ -2792,7 +2692,7 @@ MC_mdaPause:
     ldr r0, [r0]
     cmp r0, #0
     beq 1f
-    adds r0, #48
+    adds r0, #36
     ldr r0, [r0]
     cmp r0, #0
     beq 1f
@@ -2817,7 +2717,7 @@ MC_mdaResume:
     ldr r0, [r0]
     cmp r0, #0
     beq 1f
-    adds r0, #52
+    adds r0, #40
     ldr r0, [r0]
     cmp r0, #0
     beq 1f
@@ -2842,7 +2742,7 @@ MC_mdaStop:
     ldr r0, [r0]
     cmp r0, #0
     beq 1f
-    adds r0, #56
+    adds r0, #44
     ldr r0, [r0]
     cmp r0, #0
     beq 1f
@@ -2854,156 +2754,6 @@ MC_mdaStop:
     ldr r0, =__wipi_missing_import
     bx r0
 .size MC_mdaStop, .-MC_mdaStop
-.pool
-
-.section .text.MC_mdaRecord, "ax", %progbits
-.align 1
-.global MC_mdaRecord
-.type MC_mdaRecord, %function
-.thumb_func
-MC_mdaRecord:
-    push {r0}
-    ldr r0, =__wipi_ktf_table_mc_mda
-    ldr r0, [r0]
-    cmp r0, #0
-    beq 1f
-    adds r0, #60
-    ldr r0, [r0]
-    cmp r0, #0
-    beq 1f
-    mov ip, r0
-    pop {r0}
-    bx ip
-1:
-    pop {r0}
-    ldr r0, =__wipi_missing_import
-    bx r0
-.size MC_mdaRecord, .-MC_mdaRecord
-.pool
-
-.section .text.MC_mdaGetVolume, "ax", %progbits
-.align 1
-.global MC_mdaGetVolume
-.type MC_mdaGetVolume, %function
-.thumb_func
-MC_mdaGetVolume:
-    push {r0}
-    ldr r0, =__wipi_ktf_table_mc_mda
-    ldr r0, [r0]
-    cmp r0, #0
-    beq 1f
-    adds r0, #64
-    ldr r0, [r0]
-    cmp r0, #0
-    beq 1f
-    mov ip, r0
-    pop {r0}
-    bx ip
-1:
-    pop {r0}
-    ldr r0, =__wipi_missing_import
-    bx r0
-.size MC_mdaGetVolume, .-MC_mdaGetVolume
-.pool
-
-.section .text.MC_mdaSetVolume, "ax", %progbits
-.align 1
-.global MC_mdaSetVolume
-.type MC_mdaSetVolume, %function
-.thumb_func
-MC_mdaSetVolume:
-    push {r0}
-    ldr r0, =__wipi_ktf_table_mc_mda
-    ldr r0, [r0]
-    cmp r0, #0
-    beq 1f
-    adds r0, #68
-    ldr r0, [r0]
-    cmp r0, #0
-    beq 1f
-    mov ip, r0
-    pop {r0}
-    bx ip
-1:
-    pop {r0}
-    ldr r0, =__wipi_missing_import
-    bx r0
-.size MC_mdaSetVolume, .-MC_mdaSetVolume
-.pool
-
-.section .text.MC_mdaVibrator, "ax", %progbits
-.align 1
-.global MC_mdaVibrator
-.type MC_mdaVibrator, %function
-.thumb_func
-MC_mdaVibrator:
-    push {r0}
-    ldr r0, =__wipi_ktf_table_mc_mda
-    ldr r0, [r0]
-    cmp r0, #0
-    beq 1f
-    adds r0, #72
-    ldr r0, [r0]
-    cmp r0, #0
-    beq 1f
-    mov ip, r0
-    pop {r0}
-    bx ip
-1:
-    pop {r0}
-    ldr r0, =__wipi_missing_import
-    bx r0
-.size MC_mdaVibrator, .-MC_mdaVibrator
-.pool
-
-.section .text.MC_mdaSetMuteState, "ax", %progbits
-.align 1
-.global MC_mdaSetMuteState
-.type MC_mdaSetMuteState, %function
-.thumb_func
-MC_mdaSetMuteState:
-    push {r0}
-    ldr r0, =__wipi_ktf_table_mc_mda
-    ldr r0, [r0]
-    cmp r0, #0
-    beq 1f
-    adds r0, #76
-    ldr r0, [r0]
-    cmp r0, #0
-    beq 1f
-    mov ip, r0
-    pop {r0}
-    bx ip
-1:
-    pop {r0}
-    ldr r0, =__wipi_missing_import
-    bx r0
-.size MC_mdaSetMuteState, .-MC_mdaSetMuteState
-.pool
-
-.section .text.MC_mdaGetMuteState, "ax", %progbits
-.align 1
-.global MC_mdaGetMuteState
-.type MC_mdaGetMuteState, %function
-.thumb_func
-MC_mdaGetMuteState:
-    push {r0}
-    ldr r0, =__wipi_ktf_table_mc_mda
-    ldr r0, [r0]
-    cmp r0, #0
-    beq 1f
-    adds r0, #80
-    ldr r0, [r0]
-    cmp r0, #0
-    beq 1f
-    mov ip, r0
-    pop {r0}
-    bx ip
-1:
-    pop {r0}
-    ldr r0, =__wipi_missing_import
-    bx r0
-.size MC_mdaGetMuteState, .-MC_mdaGetMuteState
 .pool
 
 .section .text.MC_miscBackLight, "ax", %progbits

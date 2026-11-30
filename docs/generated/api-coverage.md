@@ -2,9 +2,11 @@
 # WIPI 1.2.1 API coverage
 
 - Public API rows: **239**
-- Samsung/KTF confirmed selectors: **229**
+- Samsung/KTF confirmed selectors: **208**
+- Samsung/KTF observed selectors: **11**
+- Samsung/KTF unmapped selectors: **10**
 - Samsung/KTF candidate selectors: **10**
-- Generated Samsung/KTF tail veneers: **205**
+- Generated Samsung/KTF tail veneers: **195**
 - CSTDLIB strategy: **local freestanding implementation**
 
 ## Families
@@ -37,6 +39,19 @@
 - `clock` (+0x64)
 - `difftime` (+0x6c)
 - `gmtime` (+0x78)
+
+## Selectors with no known slot in the KTF master vector
+
+- `MC_mdaClipPutDataByFile`
+- `MC_mdaClipGetType`
+- `MC_mdaClipGetVolume`
+- `MC_mdaClipSetVolume`
+- `MC_mdaRecord`
+- `MC_mdaGetVolume`
+- `MC_mdaSetVolume`
+- `MC_mdaVibrator`
+- `MC_mdaSetMuteState`
+- `MC_mdaGetMuteState`
 
 ## Variadic APIs requiring explicit wrappers
 

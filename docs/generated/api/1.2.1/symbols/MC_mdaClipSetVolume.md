@@ -44,9 +44,9 @@ describe libwipi implementation evidence, not platform-wide WIPI requirements.
 | ABI profile | Install profile | Current evidence |
 |---|---|---|
 | `host-sim` | `none` | headers only |
-| `ktf-samsung` | `none` | linkable generated veneer |
-| `ktf-samsung` | `aram-ktf` | linkable generated veneer |
-| `ktf-samsung` | `sch-w8300-qpst-probe` | linkable generated veneer; named-device candidate |
+| `ktf-samsung` | `none` | declared; no verified veneer |
+| `ktf-samsung` | `aram-ktf` | declared; no verified veneer |
+| `ktf-samsung` | `sch-w8300-qpst-probe` | declared; no verified veneer; named-device candidate |
 | `lgt-raptor` | `aram-raptor` | observed in the scoped emulator suite |
 | `lgt-raptor` | `aram-wie-raptor` | observed in the scoped emulator suite |
 | `skt-samsung-sch-w830-dl21` | `none` | declared; no direct SCH binding |
@@ -59,4 +59,4 @@ describe libwipi implementation evidence, not platform-wide WIPI requirements.
 
 ## Evidence boundary
 
-Samsung/KTF selector confidence: `confirmed`. Catalog evidence: `anycall_magichole:analysis/decompiled/wipi_mc_mda_spec_adapter.c:525`.
+Samsung/KTF selector confidence: `unmapped`. Catalog evidence: `anycall_magichole:analysis/decompiled/wipi_mc_mda_spec_adapter.c:525`.

@@ -33,6 +33,50 @@ SELECTOR_CONFIDENCE = {
 }
 
 
+# On the KTF master vector the media entry (index 9) is WIPIC_MediaInterface,
+# the runtime media table, not the public _AtMC_mda table that the imported map
+# describes. ARAM's KTF media vector (ktf_wipic_media.go) is built from real KTF
+# titles and agrees with the firmware table shape (slots 1 and 2 are zero). Only
+# these eleven entries are observed there; every other MC_MDA API has no known
+# slot in that table, so it must fail at link time instead of calling a
+# neighbouring entry.
+KTF_MEDIA_RUNTIME_EVIDENCE = (
+    "aram-core:application/internal/ktf/ktf_wipic_media.go slot {slot}; "
+    "anycall_magichole:docs/interfaces/group08_MediaInterface.md"
+)
+KTF_MEDIA_RUNTIME_SLOTS = {
+    "MC_mdaClipCreate": (0, "+0x00"),
+    "MC_mdaClipFree": (3, "+0x0c"),
+    "MC_mdaClipPutData": (4, "+0x10"),
+    "MC_mdaClipGetData": (5, "+0x14"),
+    "MC_mdaClipAvailableDataSize": (6, "+0x18"),
+    "MC_mdaClipClearData": (7, "+0x1c"),
+    "MC_mdaPlay": (8, "+0x20"),
+    "MC_mdaPause": (9, "+0x24"),
+    "MC_mdaResume": (10, "+0x28"),
+    "MC_mdaStop": (11, "+0x2c"),
+    "MC_mdaClipSetPosition": (13, "+0x34"),
+}
+
+
+def apply_ktf_media_runtime(rows: list[dict[str, str]]) -> None:
+    media = [row for row in rows if row["family"] == "MC_MDA"]
+    if len(media) != 21:
+        raise ValueError("expected 21 MC_MDA rows")
+    names = {row["name"] for row in media}
+    if not set(KTF_MEDIA_RUNTIME_SLOTS).issubset(names):
+        raise ValueError("KTF media runtime slot map names an unknown API")
+    for row in media:
+        mapped = KTF_MEDIA_RUNTIME_SLOTS.get(row["name"])
+        if mapped is None:
+            row["ktf_samsung_confidence"] = "unmapped"
+            continue
+        index, offset = mapped
+        row["ktf_samsung_confidence"] = "observed"
+        row["ktf_samsung_slot"] = offset
+        row["evidence"] = KTF_MEDIA_RUNTIME_EVIDENCE.format(slot=index)
+
+
 def selector_confidence(selector_state: str) -> str:
     try:
         return SELECTOR_CONFIDENCE[selector_state]
@@ -127,6 +171,7 @@ def import_rows(source: Path) -> list[dict[str, str]]:
         )
     if any(row["family"] != "CSTDLIB" for row in candidates):
         raise ValueError("all current candidate selectors must be CSTDLIB")
+    apply_ktf_media_runtime(rows)
     return rows
 
 

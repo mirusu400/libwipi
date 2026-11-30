@@ -72,4 +72,4 @@ describe libwipi implementation evidence, not platform-wide WIPI requirements.
 
 ## Evidence boundary
 
-Samsung/KTF selector confidence: `confirmed`. Catalog evidence: `anycall_magichole:analysis/decompiled/wipi_mc_mda_spec_adapter.c:334`.
+Samsung/KTF selector confidence: `observed`. Catalog evidence: `aram-core:application/internal/ktf/ktf_wipic_media.go slot 0; anycall_magichole:docs/interfaces/group08_MediaInterface.md`.
