@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "verified_on": "2026-09-01",
+  "verified_on": "2026-12-29",
   "scope": "synthetic ARAM SDK lab; no WIE, carrier, handset, or real-device claim",
   "api_level": "1.2.1",
   "abi_profile": "lgt-raptor",
@@ -8,9 +8,9 @@
   "contract": "spec/install/aram-raptor.json",
   "manifest": "examples/sdk-lab-aram.json",
   "revisions": {
-    "aram_core": "34d71654c18275a391c764dd1f3a149b99359df0",
-    "aram_runner": "d9db8d55f81a5eb9d8e4f6e180f23df19d2644b7",
-    "aram_test": "7eb17244f85453c254969a54f97057b236e39593"
+    "aram_core": "777d4576f9c5b2fd864b2562d22d305f96dbe767",
+    "aram_runner": "12930bbb90020b9ee24b67bfd566625ae38c5a2e",
+    "aram_test": "b7751763d985e7940bef890cedf839bb0683e5eb"
   },
   "coverage": {
     "cataloged_apis": 239,
@@ -23,32 +23,32 @@
   "examples": [
     {
       "id": "graphics-gallery",
-      "sha256": "8e767363d8523b6b24282c44fafbcb40f1595a4bc76d3b220bb8d49d095557b6",
+      "sha256": "494c7ec768ee6c1863eb018d2e4787c95ee4fcb4b4bf548e66a2a1376abe120a",
       "runs": 1,
       "observed_apis": 18
     },
     {
       "id": "memory-resource",
-      "sha256": "2091700fbfbb937911b3903387eb70ff71537e6076145bcc6ddfa48cecff5433",
+      "sha256": "35b41b6844e7b7b69698e39ed559d0be83b12dfaef498597607933d42be311f3",
       "runs": 1,
       "observed_apis": 16
     },
     {
       "id": "audio-player",
-      "sha256": "667d33cb4114b2ec6e0eab017c38e4062cd2f4727694490a54e2448e6ceb3292",
+      "sha256": "34107d2856f39d9eb5eb2df1e505c8e84f26f2d9c9d416c491d9215b57908c2f",
       "runs": 1,
       "observed_apis": 16,
       "audio": {
-        "channels": 2,
+        "channels": 1,
         "chunks": 90,
         "frames": 63504,
-        "measured_frames": 117,
+        "measured_frames": 1237,
         "sample_rate": 44100
       }
     },
     {
       "id": "vibrate",
-      "sha256": "fb6cd69f20d0f1b7234a3b1ca67de74c56da48332340cd15e9c9ceea8556483f",
+      "sha256": "173feb9c6b43d5aef81cbedcdafd29898ef3bea370f7cfc98c60214b1a466eeb",
       "runs": 1,
       "observed_apis": 12,
       "haptics": {
@@ -60,25 +60,25 @@
     },
     {
       "id": "system-services",
-      "sha256": "c5c34dc319952c3ab3befe4264a6bdf2aad9d0d04e2aaafa342e407735ee5308",
+      "sha256": "b862e00def8b2820261ec0fe13b01a80a85a630accb6de91303784ae91d1c4b4",
       "runs": 1,
       "observed_apis": 17
     },
     {
       "id": "image-pipeline",
-      "sha256": "f7f8858936825a405608fdcfb1717185f4f87a5aa715a4af25766b8d46e6faef",
+      "sha256": "cdec6dce57d25ea157b17a78b07db32d7ab501b4249b9c1fc342fc13a01ce3db",
       "runs": 1,
       "observed_apis": 20
     },
     {
       "id": "network-lifecycle",
-      "sha256": "686a6789ec8ab48652db6e563a85a701b841d8cf6b7544be7cad6ec6b212ebc1",
+      "sha256": "37eee753fad118963a4329c69eee197fe8ea9e89528750b3aec631db2f3097b3",
       "runs": 1,
       "observed_apis": 11
     },
     {
       "id": "database-crud",
-      "sha256": "6fd5d0faf7f083222159c2021a681b6bdf9acd256f5bc7bbc951edae9cc8635b",
+      "sha256": "4e14bd198f82ac72c956cdef99606741a54e4cfb7529b89863a51c6b7a7934ee",
       "runs": 2,
       "observed_apis": 22,
       "restart": {
@@ -93,7 +93,7 @@
     },
     {
       "id": "filesystem",
-      "sha256": "3aec7193bff906e98ed4e6f4a01d9c7928cac3f05a71e010e0f3031a1ec9427d",
+      "sha256": "0798226294d1d77606085fbf71a50dd49a5b4cb136bac680b6f7b0409857432b",
       "runs": 2,
       "observed_apis": 26,
       "restart": {
@@ -108,14 +108,14 @@
     },
     {
       "id": "media-suite",
-      "sha256": "fdfe96768681ee748c42024aaf065a1349284f083d7f78dfa4a5a514ebbe76b6",
+      "sha256": "7a61b494c4ce78698d1935aa6132912ec9cd1edbb1651c58fec76e762ae1099b",
       "runs": 1,
       "observed_apis": 30,
       "audio": {
-        "channels": 2,
-        "chunks": 120,
-        "frames": 84672,
-        "measured_frames": 120,
+        "channels": 1,
+        "chunks": 1538,
+        "frames": 1085213,
+        "measured_frames": 1538,
         "sample_rate": 44100
       },
       "haptics": {
@@ -142,8 +142,8 @@
   "media": {
     "api_family_coverage": "21/21",
     "sample_rate": 44100,
-    "channels": 2,
-    "audio_frames": 84672,
+    "channels": 1,
+    "audio_frames": 1085213,
     "haptics_peak_level": 85,
     "haptics_max_duration_ms": 334
   },

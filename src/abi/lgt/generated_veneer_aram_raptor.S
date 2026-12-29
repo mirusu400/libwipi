@@ -1111,15 +1111,7 @@ MC_grpCopyArea:
     movs r0, #0x1
     lsls r0, r0, #8
     adds r0, #0xfb
-    ldr r2, =__wipi_lgt_environment
-    ldr r2, [r2]
-    cmp r2, #1
-    bne 4f
-    movs r1, #0xd6
-    b 5f
-4:
     movs r1, #0xd7
-5:
     ldr r3, =__wipi_lgt_resolver
     ldr r3, [r3]
     cmp r3, #0
@@ -1158,15 +1150,7 @@ MC_grpDrawArc:
     movs r0, #0x1
     lsls r0, r0, #8
     adds r0, #0xfb
-    ldr r2, =__wipi_lgt_environment
-    ldr r2, [r2]
-    cmp r2, #1
-    bne 4f
-    movs r1, #0xd7
-    b 5f
-4:
     movs r1, #0xd8
-5:
     ldr r3, =__wipi_lgt_resolver
     ldr r3, [r3]
     cmp r3, #0
@@ -1205,15 +1189,7 @@ MC_grpFillArc:
     movs r0, #0x1
     lsls r0, r0, #8
     adds r0, #0xfb
-    ldr r2, =__wipi_lgt_environment
-    ldr r2, [r2]
-    cmp r2, #1
-    bne 4f
-    movs r1, #0xd8
-    b 5f
-4:
     movs r1, #0xd9
-5:
     ldr r3, =__wipi_lgt_resolver
     ldr r3, [r3]
     cmp r3, #0

@@ -6,8 +6,8 @@
   "install_profile": "aram-raptor",
   "runtime_profile": "wipi-1.2.1/lgt/raptor",
   "aram": {
-    "core_revision": "34d71654c18275a391c764dd1f3a149b99359df0",
-    "runner_revision": "d9db8d55f81a5eb9d8e4f6e180f23df19d2644b7"
+    "core_revision": "777d4576f9c5b2fd864b2562d22d305f96dbe767",
+    "runner_revision": "12930bbb90020b9ee24b67bfd566625ae38c5a2e"
   },
   "examples": [
     {

@@ -8,9 +8,9 @@
   "emulators": {
     "aram": {
       "repository": "aram-core",
-      "revision": "34d71654c18275a391c764dd1f3a149b99359df0",
+      "revision": "777d4576f9c5b2fd864b2562d22d305f96dbe767",
       "runner_repository": "aram-emu",
-      "runner_revision": "d9db8d55f81a5eb9d8e4f6e180f23df19d2644b7"
+      "runner_revision": "12930bbb90020b9ee24b67bfd566625ae38c5a2e"
     }
   },
   "container": {
@@ -140,11 +140,7 @@
       "MC_netSocketClose": "0x25e",
       "MC_miscBackLight": "0x578"
     },
-    "aram_method_overrides": {
-      "MC_grpCopyArea": "0xd6",
-      "MC_grpDrawArc": "0xd7",
-      "MC_grpFillArc": "0xd8"
-    },
+    "aram_method_overrides": {},
     "return_overrides": {
       "MC_grpGetDisplayInfo": {
         "environment": "aram",
@@ -177,9 +173,9 @@
     "scope": "abi-adapter-only"
   },
   "evidence": {
-    "aram_revision": "34d71654c18275a391c764dd1f3a149b99359df0",
-    "aram_runner_revision": "d9db8d55f81a5eb9d8e4f6e180f23df19d2644b7",
-    "orchestrator_revision": "7eb17244f85453c254969a54f97057b236e39593",
+    "aram_revision": "777d4576f9c5b2fd864b2562d22d305f96dbe767",
+    "aram_runner_revision": "12930bbb90020b9ee24b67bfd566625ae38c5a2e",
+    "orchestrator_revision": "b7751763d985e7940bef890cedf839bb0683e5eb",
     "catalog_revision": "mirusu400/wipi-wiki@d65e5a74174851d4cc733bdb2a4830693a7c1a7b",
     "confidence": "confirmed",
     "scope": "synthetic ARAM loader and public WIPI provider behavior"

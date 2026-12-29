@@ -94,6 +94,20 @@ class GenerationTests(unittest.TestCase):
             self.assertIn(f"movs r1, #{method >> 8:#x}", veneer)
             self.assertIn("lsls r1, r1, #8", veneer)
             self.assertIn(f"adds r1, #{method & 0xff:#x}", veneer)
+        # ARAM numbers the copy and the two arcs as the device profile does,
+        # so their veneers load one method and ask nothing of the environment.
+        self.assertEqual(install["imports"]["aram_method_overrides"], {})
+        for name, method in (
+            ("MC_grpCopyArea", 0xD7),
+            ("MC_grpDrawArc", 0xD8),
+            ("MC_grpFillArc", 0xD9),
+        ):
+            start = assembly.index(f"{name}:")
+            end = assembly.index(f".size {name}", start)
+            veneer = assembly[start:end]
+            self.assertEqual(int(confirmed[name], 0), method)
+            self.assertIn(f"movs r1, #{method:#x}", veneer)
+            self.assertNotIn("__wipi_lgt_environment", veneer)
         return_overrides = install["imports"]["return_overrides"]
         self.assertEqual(
             return_overrides["MC_grpGetDisplayInfo"]["environment"], "aram"

@@ -183,17 +183,13 @@ class ARAMInstallProfileTests(unittest.TestCase):
             self.profile["emulators"]["aram"]["revision"], r"^[0-9a-f]{40}$"
         )
 
-    def test_current_aram_graphics_methods_keep_only_real_numbering_deltas(self):
+    def test_current_aram_graphics_methods_have_no_numbering_deltas(self):
         imports = self.profile["imports"]
-        self.assertEqual(
-            imports["aram_method_overrides"],
-            {
-                "MC_grpCopyArea": "0xd6",
-                "MC_grpDrawArc": "0xd7",
-                "MC_grpFillArc": "0xd8",
-            },
-        )
+        self.assertEqual(imports["aram_method_overrides"], {})
         methods = imports["confirmed_public_methods"]
+        self.assertEqual(methods["MC_grpCopyArea"], "0xd7")
+        self.assertEqual(methods["MC_grpDrawArc"], "0xd8")
+        self.assertEqual(methods["MC_grpFillArc"], "0xd9")
         self.assertEqual(methods["MC_grpDrawString"], "0xda")
         self.assertEqual(methods["MC_grpGetRGBPixels"], "0xdc")
         self.assertEqual(methods["MC_grpSetRGBPixels"], "0xdd")
